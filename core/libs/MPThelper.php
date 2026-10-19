@@ -99,7 +99,7 @@ class MPThelper
         [$uri, $data] = $this->getURL($command, $request_data, 'array');
 
         // Send the HTTP request.
-        return $this->_sendRequest($uri, $data);
+        return $this->_sendRequest($command, $uri, $data);
     }
 
     /**
@@ -140,15 +140,14 @@ class MPThelper
     /**
      * _sendRequest - Make API request.
      *
+     * @param string $command
      * @param string $uri          API URI
-     * @param array  $request_data request data in serialized form
+     * @param string $request_data request data in serialized form
      *
-     * @return array
+     * @return array|string|false
      */
-    private function _sendRequest($uri, $request_data)
+    private function _sendRequest($command, $uri, $request_data)
     {
-        $response = null;
-
         $ch = curl_init();
 
         curl_setopt_array($ch, [
@@ -156,36 +155,53 @@ class MPThelper
             CURLOPT_REFERER        => $uri,
             CURLOPT_POST           => true,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false, // only for test
-            CURLOPT_SSL_VERIFYHOST => false, // only for test
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT        => 120,
             CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.130 Safari/537.36 MPThelper/0.8',
             CURLOPT_POSTFIELDS     => $request_data,
         ]);
 
-        self::_log(sprintf('uri: %s', $uri));
+        self::_log([
+            'event'          => 'request',
+            'command'        => $command,
+            'endpoint'       => parse_url($uri, PHP_URL_PATH),
+            'merchant_hash'  => self::_fingerprint($this->_api_merchant),
+            'payload_bytes'  => strlen($request_data),
+        ]);
 
         $response = curl_exec($ch);
         if (false === $response) {
-            return $this->_error(sprintf('cURL: %s', curl_error($ch)));
+            $error = curl_error($ch);
+            $errno = curl_errno($ch);
+            curl_close($ch);
+
+            self::_log([
+                'event'   => 'transport_error',
+                'command' => $command,
+                'errno'   => $errno,
+                'message' => $error,
+            ]);
+
+            return $this->_error(sprintf('cURL: %s', $error));
         }
 
         curl_close($ch);
 
-        if (!empty($response)) {
-            $rtn = jsonDecode($response);
-            self::_log($rtn);
+        if (empty($response)) {
+            self::_log([
+                'event'   => 'empty_response',
+                'command' => $command,
+            ]);
 
-            if (empty($rtn)) {
-                return $response;
-            } else {
-                return $rtn;
-            }
-        } else {
-            // No way to send HTTP request.
             return false;
         }
+
+        $rtn = jsonDecode($response);
+        self::_logResponse($command, $response, $rtn);
+
+        return empty($rtn) ? $response : $rtn;
     }
 
     /**
@@ -215,14 +231,8 @@ class MPThelper
         // Create hash key.
         $request_data['secret'] = hash_hmac('sha256', $hash_data . round(time() / 300), $this->_api_secret);
 
-        self::_log($request_data);
-
         // Serialize data.
-        $serialized_data = http_build_query($request_data, '', '&');
-
-        self::_log(sprintf('serialized_data: %s', $serialized_data));
-
-        return $serialized_data;
+        return http_build_query($request_data, '', '&');
     }
 
     /**
@@ -237,8 +247,29 @@ class MPThelper
         return sprintf('[MediaPartner] %s', $message);
     }
 
+    private static function _logResponse($command, $response, $result)
+    {
+        $data = [
+            'event'          => 'response',
+            'command'        => $command,
+            'response_type'  => gettype($result),
+            'response_bytes' => strlen($response),
+        ];
+
+        if (is_array($result) && isset($result['code'])) {
+            $data['code'] = $result['code'];
+        }
+
+        self::_log($data);
+    }
+
+    private static function _fingerprint($value)
+    {
+        return substr(hash('sha256', (string) $value), 0, 12);
+    }
+
     /**
-     * @param $str
+     * @param string|array $str
      */
     private static function _log($str)
     {

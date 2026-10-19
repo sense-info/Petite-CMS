@@ -33,6 +33,7 @@
 - [data_architecture_checklist.md](data_architecture_checklist.md)
 - [fdd_porting_guide.md](fdd_porting_guide.md)
 - [testmode_development_guide.md](testmode_development_guide.md)
+- [mediapartner_integration.md](mediapartner_integration.md)
 - [module_design.md](module_design.md)
 - [feed_guide.md](feed_guide.md)
 - [idea_md_writing_guide.md](idea_md_writing_guide.md)
@@ -136,6 +137,11 @@ This section describes what each document is for and when it should be opened.
 - Primary source for Feed-layer responsibilities and data lifecycle behavior.
 - Use when implementing save, read, relation, multilingual, and query composition behavior.
 - Read before adding custom persistence logic.
+
+#### [mediapartner_integration.md](mediapartner_integration.md)
+- Local F3CMS client contract for the MediaPartner integration.
+- Use when changing MediaPartner signing, AI request polling, email delivery, or video command behavior.
+- Distinguishes verified local behavior from inferred remote F3CMS entities.
 
 #### [query_and_performance.md](query_and_performance.md)
 - Primary source for query-shape decisions and performance tradeoffs.
