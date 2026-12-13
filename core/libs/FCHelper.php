@@ -50,7 +50,7 @@ class FCHelper extends Reaction
         }
 
         // Enable pause mode in debug mode
-        if (f3()->get('DEBUG') > 1) {
+        if (f3()->get('DEBUG') > 1 && f3()->get('APP_ENV') != 'develop') {
             $this->pause = true;
         }
 

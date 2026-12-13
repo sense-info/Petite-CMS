@@ -55,8 +55,7 @@ class rPress extends Reaction
 
         $req = parent::_getReq();
 
-        $req['page'] = ($req['page']) ? ($req['page'] - 1) : 1;
-
+        $req['page'] = (!empty($req['page'])) ? (intval($req['page']) - 1) : 0;
         $req['limit'] = max(min($req['limit'] * 1, 24), 3);
 
         if (!empty($req['pid'])) {

@@ -21,9 +21,11 @@ $f3->set('DEBUG', 2);
 
 $f3->set('forceHTTPS', 0);
 
+$f3->set('passwd_expired', 90);
+
 $f3->set('token_expired', 30);
 
-$f3->set('passwd_expired', 90);
+$f3->set('session_secret', 'F3CMS_FALLBACK_SIGNING_SALT_CHANGE_ME');
 
 $f3->set('APP_ENV', getenv('APP_ENV'));
 

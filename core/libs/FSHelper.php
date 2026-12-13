@@ -404,7 +404,7 @@ class FSHelper extends Helper
 
             // Convert to WebP format if possible.
             if ($webpable) {
-                self::webp(sprintf($tmpl, ''));
+                self::webp(sprintf($tmpl, ''), $im);
             }
 
             // Generate and save medium-sized thumbnail.

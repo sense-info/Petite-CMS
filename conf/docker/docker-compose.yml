@@ -24,9 +24,8 @@ services:
         working_dir: /var/www
 
     php-fpm:
-        # image: andygott/php-fpm-alpine-imagick
-        build: .
-        image: php_pcms:191028
+        # build: .
+        image: f3cms-php:8.3
         restart: unless-stopped
         container_name: php-fpm_pcms
         depends_on:

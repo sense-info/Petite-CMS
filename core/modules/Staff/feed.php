@@ -70,7 +70,8 @@ class fStaff extends Feed
     {
         $qa = f3()->exists('SESSION.qa') ? (f3()->get('SESSION.qa') == f3()->get('SESSION.qa') ? 1 : 0) : 0;
 
-        session_regenerate_id(true);
+        // session_regenerate_id(true);
+        sessionStart(true);
 
         if ($qa) {
             f3()->set('SESSION.qa', f3()->get('feVersion'));

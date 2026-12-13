@@ -339,9 +339,9 @@ function isAjax()
 function jsonEncode($obj, $pretty = false)
 {
     if ($pretty) {
-        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT;
+        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE | JSON_PRETTY_PRINT;
     } else {
-        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_IGNORE;
     }
 
     return json_encode($obj, $flags);
@@ -439,7 +439,7 @@ function setCookieV2($idx, $val = '', $httponly = true)
     }
 
     try {
-        setcookie($idx, $val, $opt['Expires'], $opt['Path'], $opt['Domain'], $opt['Secure'], $opt['Httponly']);
+        setcookie($idx, $val, $opt);
         f3()->set('SESSION.' . $idx, $val);
     } catch (Exception $e) {
         exit('too late for cookie.');
@@ -460,6 +460,29 @@ function getCookie($idx)
     } else {
         return null;
     }
+}
+
+function sessionStart($force = 0)
+{
+    $sessionName = session_name();
+    if ($force == 0 ) {
+        // 啟動前：手動檢查並指定現有的 Session ID
+        if (!empty($_COOKIE[$sessionName]) && preg_match('/^[a-zA-Z0-9,-]{22,256}$/', $_COOKIE[$sessionName])) {
+            session_id($_COOKIE[$sessionName]);
+        } else {
+            // 全新造訪訪客：手動生成高強度、不可預測的十六進位 Session ID (32 字元)
+            $newId = bin2hex(random_bytes(16));
+            session_id($newId);
+        }
+
+        session_start();
+        // session_start(['read_and_close' => true]);
+    } else {
+        session_regenerate_id(true);
+    }
+
+    // 啟動後：送出（或展延過期時間）Cookie
+    setCookieV2($sessionName, session_id());
 }
 
 function secure_random_string($length, $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')

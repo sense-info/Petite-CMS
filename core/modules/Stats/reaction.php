@@ -21,7 +21,7 @@ class rStats extends Reaction
             $req['query'] = ',insert_ts:28daysAgo';
         }
 
-        $req['page'] = (isset($req['page'])) ? ($req['page'] - 1) : 0;
+        $req['page'] = (!empty($req['page'])) ? (intval($req['page']) - 1) : 0;
 
         $req['query'] = fStats::_handleQuery($req['query']);
 
@@ -36,7 +36,7 @@ class rStats extends Reaction
         }
 
         $fc  = new FCHelper('stats');
-        $idx = 'stats_default_' . $start . '_' . $end .'_'. f3()->get('siteName');
+        $idx = 'stats_default_' . $start . '_' . $end .'_'. SITE_DIR;
         $rtn = $fc->get($idx, 60); // 60 mins
 
         if (empty($rtn)) {

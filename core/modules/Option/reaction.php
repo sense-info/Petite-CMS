@@ -22,7 +22,7 @@ class rOption extends Reaction
             $req['query'] = [];
         }
 
-        $req['page'] = (isset($req['page'])) ? ($req['page'] - 1) : 0;
+        $req['page'] = (!empty($req['page'])) ? (intval($req['page']) - 1) : 0;
 
         $rtn    = fOption::limitRows($req['query'], $req['page'], 200);
 

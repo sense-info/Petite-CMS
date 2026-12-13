@@ -19,9 +19,7 @@ class rTag extends Reaction
 
         $req = parent::_getReq();
 
-        $req['page'] = intval($req['page']);
-        $req['page'] = ($req['page']) ? ($req['page'] - 1) : 1;
-
+        $req['page'] = (!empty($req['page'])) ? (intval($req['page']) - 1) : 0;
         $req['limit'] = max(min($req['limit'] * 1, 24), 3);
 
         if (!empty($req['pid'])) {
@@ -93,7 +91,7 @@ class rTag extends Reaction
         if (empty($req['query'])) {
             $req['query'] = [];
         }
-        $req['page'] = (isset($req['page'])) ? ($req['page'] - 1) : 0;
+        $req['page'] = (!empty($req['page'])) ? (intval($req['page']) - 1) : 0;
         $rtn         = fTag::limitRows($req['query'], $req['page']);
 
         $origAry = fGenus::getOpts('tag', 'm.group');

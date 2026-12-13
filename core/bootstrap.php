@@ -97,6 +97,7 @@ if (f3()->get('sessionBase') == 'database') {
         }
     }, 'CSRF');
 }
+sessionStart();
 
 $routesFile = $activeCoreDir . 'config/routes.ini';
 if (!file_exists($routesFile)) {

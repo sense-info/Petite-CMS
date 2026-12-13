@@ -206,6 +206,7 @@ class rStaff extends Reaction
         $rtn = [
             'isLogin' => 0,
         ];
+
         if (kStaff::_isLogin()) {
             $rtn['isLogin'] = 1;
             $rtn['user']    = fStaff::_current('*');

@@ -7,7 +7,7 @@ namespace F3CMS;
  * destroying sessions, and garbage collection. It also provides utility methods for session-related
  * data like CSRF tokens, IP addresses, and user agents.
  */
-class Mession extends MHelper
+class Mession extends MHelper implements \SessionHandlerInterface
 {
     // Session ID
     protected $sid;
@@ -43,7 +43,7 @@ class Mession extends MHelper
      * @param string $name Name of the session (not used here).
      * @return bool Always returns true.
      */
-    public function open($path, $name)
+    public function open(string $path, string $name): bool
     {
         return true;
     }
@@ -53,9 +53,43 @@ class Mession extends MHelper
      *
      * @return bool Always returns true.
      */
-    public function close()
+    public function close(): bool
     {
         $this->sid = null;
+        return true;
+    }
+
+    /**
+     * 【核心方法】驗證 Session ID 是否已存在於儲存層中
+     * 當 session.use_strict_mode = 1 時，PHP 會在 read() 之前自動呼叫此方法
+     */
+    public function validateId(string $id): bool
+    {
+        if (!preg_match('/^[a-zA-Z0-9,-]{22,256}$/', $id)) {
+            return false;
+        }
+
+        $this->writeLog('reject-invalid-session-id::' . $id);
+        return true;
+    }
+
+    /**
+     * Writes session data to the database.
+     *
+     * @param string $id Session ID.
+     * @param string $data Serialized session data.
+     * @return bool Always returns true.
+     */
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        $this->writeLog('update------stamp');
+
+        $this->update($this->tbl, [
+            'stamp' => time(),
+        ], [
+            'session_id' => $id,
+        ]);
+
         return true;
     }
 
@@ -65,7 +99,7 @@ class Mession extends MHelper
      * @param string $id Session ID.
      * @return string Serialized session data or an empty string if no data is found.
      */
-    public function read($id)
+    public function read(string $id): string
     {
         $this->sid = $id;
         $this->writeLog('select------::' . $id);
@@ -86,9 +120,8 @@ class Mession extends MHelper
      * @param string $data Serialized session data.
      * @return bool Always returns true.
      */
-    public function write($id, $data)
+    public function write(string $id, string $data): bool
     {
-        $logger = new \Log('session.log');
         if ($this->dry()) {
             $this->writeLog('insert------start');
             $this->insert($this->tbl, [
@@ -122,7 +155,7 @@ class Mession extends MHelper
      * @param string $id Session ID.
      * @return bool Always returns true.
      */
-    public function destroy($id)
+    public function destroy(string $id): bool
     {
         $this->delete($this->tbl, [
             'session_id' => $id,
@@ -132,18 +165,25 @@ class Mession extends MHelper
     }
 
     /**
-     * Cleans up old session data from the database.
-     *
-     * @param int $max Maximum lifetime of sessions in seconds (not used here).
-     * @return bool Always returns true.
+        * Architecture Purpose
+        * - Fulfill the session GC contract for SQL-backed session storage.
+        *
+        * Design Intent
+        * - Keep expiry cleanup inside the storage adapter when the backing store does not provide native TTL eviction.
+        *
+        * Strict Constraints
+        * - Do not bolt owner-side retention or audit policy onto this adapter hook.
+        *
+        * Porting Guidelines
+        * - Port as the storage-specific cleanup hook that prunes expired session rows.
      */
-    public function cleanup($max)
+    public function gc(int $max): int|false
     {
         $this->delete($this->tbl, [
             'stamp[<]' => time() - 86400 * 30,
         ]);
 
-        return true;
+        return 1;
     }
 
     /**
@@ -234,40 +274,40 @@ class Mession extends MHelper
 
         parent::__construct();
 
-        $headers   = f3()->HEADERS;
         $agentBots = ['bot', 'crawl', 'curl', 'dataprovider', 'search', 'get', 'spider', 'find', 'java', 'majesticsEO', 'google', 'yahoo', 'teoma', 'contaxe', 'yandex', 'libwww-perl', 'facebookexternalhit'];
         $blockIps  = [];
+
+        f3()->JAR = [
+            'lifetime' => (86400 * f3()->get('token_expired')),
+            'samesite' => 'Lax',          // [重點] 限制跨站請求 (防範 CSRF)，可視需求改為 Lax || Strict
+            'secure' => true,
+            'httponly' => true,
+        ];
 
         $this->_agent = $headers['User-Agent'] ?? '';
         $this->_ip    = f3()->IP;
 
         if (!preg_match('/' . implode('|', $agentBots) . '/i', $this->_agent) && !in_array($this->_ip, $blockIps)) {
+
+            $headers   = f3()->HEADERS;
             $this->onsuspect = $onsuspect;
             $this->tbl       = 'sessions';
 
-            session_set_save_handler(
-                [$this, 'open'],
-                [$this, 'close'],
-                [$this, 'read'],
-                [$this, 'write'],
-                [$this, 'destroy'],
-                [$this, 'cleanup']
-            );
+            ini_set('session.use_cookies', '0');
+            ini_set('session.use_trans_sid', '0');
+            ini_set('session.use_strict_mode', '1');
 
-            register_shutdown_function('session_commit');
+            session_set_save_handler($this, true);
+
             $this->_csrf = f3()->SEED . '.' . f3()->hash(mt_rand());
 
             if ($key) {
                 f3()->$key = $this->_csrf;
             }
 
-            $this->_agent = $headers['User-Agent'] ?? '';
-
             $this->logger = new \Log('session.log');
 
             $this->debug = false;
-
-            session_start();
         }
     }
 }

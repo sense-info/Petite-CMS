@@ -810,12 +810,6 @@ class Outfit extends Module
     {
         $page = fOption::load('page');
 
-        f3()->set('page.site_name', $page['title']);
-        if (empty($page['subtitle'])) {
-            $page['subtitle'] = '';
-        }
-        f3()->set('page.site_subtitle', $page['subtitle']);
-
         if (f3()->exists('page')) {
             $new  = f3()->get('page', $page);
             $page = array_merge($page, $new);
@@ -826,7 +820,15 @@ class Outfit extends Module
             $page = array_merge($page, $new);
         }
 
+        if (empty($page['subtitle'])) {
+            $page['subtitle'] = '';
+        }
+
+        $page['company_name'] = f3()->get('site_title');
+
         f3()->set('page', $page);
+        f3()->set('page.site_name', $page['title']);
+        f3()->set('page.site_subtitle', $page['subtitle']);
         f3()->set('page.title', $title);
 
         f3()->set('social', fOption::load('social'));
