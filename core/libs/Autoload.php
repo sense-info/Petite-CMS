@@ -55,7 +55,7 @@ class F3CMS_Autoloader
         
         // If a valid file path is found, include the file.
         if (false !== $fileName) {
-            require $fileName;
+            require_once $fileName;
         }
     }
 

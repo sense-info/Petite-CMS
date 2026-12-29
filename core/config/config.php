@@ -17,7 +17,7 @@ $f3->set('TZ', 'Asia/Taipei');
 
 $f3->set('chkLogin', 0);
 
-$f3->set('DEBUG', 2);
+$f3->set('DEBUG', 0);
 
 $f3->set('forceHTTPS', 0);
 

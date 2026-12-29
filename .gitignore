@@ -30,6 +30,16 @@ www/modules/**
 !www/modules/.gitkeep
 !www/theme/
 !www/theme/**
+!www/tests/
+www/tests/*
+!www/tests/smoke/
+www/tests/smoke/*
+!www/tests/smoke/autoload/
+www/tests/smoke/autoload/*
+!www/tests/smoke/autoload/fallback.php
+!www/tests/smoke/outfit/
+www/tests/smoke/outfit/*
+!www/tests/smoke/outfit/thumbnail.php
 
 # www/_
 !www/_infra/
@@ -54,3 +64,4 @@ database/*
 !database/.gitkeep
 
 conf/nginx/letsencrypt/*f3cms*.pem
+tmp

@@ -78,7 +78,7 @@
 - `_setXls($filename)`：設定 Excel header 並回傳 Template 實例，可直接接著 render HTML 表格即輸出 xls。
 - `_echoXML($filename)`：設定 XML header + utf8 清洗後輸出，樣板檔需為 `{name}.xml`。
 - `breadcrumb($ary, $isLi=true, $home='')` / `breadcrumb_str($ary, $isLi=true)`：產麵包屑資料/HTML。
-- `thumbnail($path, $type)` / `pathByDevice($path, $type)`：依縮圖設定產生對應檔名。
+- `thumbnail($path, $type)` / `pathByDevice($path, $type)`：依縮圖設定產生對應檔名；`thumbnail` 遇到空字串或 `null` 回傳空字串。
 - `convertUrlsToLinks($text)`：自動把 https URL 轉成 `<a>`。
 - `handleTag($tags)`：解析 JSON tags，設定 `rel_tag` / `pageKeyword` 供模板使用。
 - `date($val, $format)` / `during($start,$end)`：日期格式化。

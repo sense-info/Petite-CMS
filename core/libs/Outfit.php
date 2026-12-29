@@ -183,7 +183,7 @@ class Outfit extends Module
         echo '?xml version="1.0" encoding="UTF-8"?';
         echo '>';
 
-        echo self::utf8Xml($tp->render($filename . '.xml', 'application/xml'));
+        echo static::utf8Xml($tp->render($filename . '.xml', 'application/xml'));
     }
 
     /**
@@ -217,7 +217,7 @@ class Outfit extends Module
                 $rtn[] = ['slug' => '/', 'str' => $home];
             }
         } else {
-            $rtn = self::breadcrumb($ary['sire'], $isLi);
+            $rtn = static::breadcrumb($ary['sire'], $isLi);
         }
 
         if (!empty($ary['title'])) {
@@ -243,7 +243,7 @@ class Outfit extends Module
         }
 
         foreach ($ary as $val) {
-            $str .= self::_sprintf($tmpl, ['slug' => $val['slug'], 'str' => $val['str']]);
+            $str .= static::_sprintf($tmpl, ['slug' => $val['slug'], 'str' => $val['str']]);
         }
 
         return $str;
@@ -263,12 +263,16 @@ class Outfit extends Module
     /**
      * Generates a thumbnail for a given path and type.
      *
-     * @param string $path The path to the image.
+     * @param string|null $path The path to the image, or null when no image is set.
      * @param string $type The type of thumbnail to generate.
      * @return string The generated thumbnail path.
      */
     public static function thumbnail($path, $type)
     {
+        if ($path === null || $path === '') {
+            return '';
+        }
+
         $tmp = explode('.', $path);
 
         if ('sm' == $type) {
@@ -352,9 +356,9 @@ class Outfit extends Module
      */
     public static function gmapI18n(string|null $val = '', string|null $lang1 = '', string|null $lang2 = ''): string
     {
-        $val   = self::normalizeString($val);
-        $lang1 = self::normalizeString($lang1);
-        $lang2 = self::normalizeString($lang2);
+        $val   = static::normalizeString($val);
+        $lang1 = static::normalizeString($lang1);
+        $lang2 = static::normalizeString($lang2);
 
         if ($lang2 == f3()->get('defaultLang')) {
             return $val;
@@ -399,19 +403,19 @@ class Outfit extends Module
      */
     public static function fixSlug(string|null $val = ''): string
     {
-        return ucwords(preg_replace('/[-_]/', ' ', self::normalizeString($val)));
+        return ucwords(preg_replace('/[-_]/', ' ', static::normalizeString($val)));
     }
 
     public static function nl2brSecurity(string|null $val = ''): string
     {
-        $val = str_replace(['&#13;&#10;', '&#13;', '&#10;'], [PHP_EOL, PHP_EOL, PHP_EOL], self::normalizeString($val));
+        $val = str_replace(['&#13;&#10;', '&#13;', '&#10;'], [PHP_EOL, PHP_EOL, PHP_EOL], static::normalizeString($val));
 
         return nl2br($val);
     }
 
     public static function upper(string|null $val = ''): string
     {
-        return strtoupper(self::normalizeString($val));
+        return strtoupper(static::normalizeString($val));
     }
 
     /**
@@ -424,21 +428,21 @@ class Outfit extends Module
 
     public static function avatar(string|null $email = '', int|float|null $size = 80, string|null $type = 'avatar'): string
     {
-        $email = self::normalizeString($email);
-        $size  = self::normalizeNumber($size);
-        $type  = self::normalizeString($type);
+        $email = static::normalizeString($email);
+        $size  = static::normalizeNumber($size);
+        $type  = static::normalizeString($type);
 
         return (('cat' !== $type) ? '//www.gravatar.com/avatar/' . md5($email) . '.jpg?s=' : '//robohash.org/' . md5($email) . '?set=set4&s=') . $size;
     }
 
     public static function numFormat(int|float|null $num = 0, int|float|null $decimals = 0): string
     {
-        return number_format(self::normalizeNumber($num), (int) self::normalizeNumber($decimals));
+        return number_format(static::normalizeNumber($num), (int) static::normalizeNumber($decimals));
     }
 
     public static function s2m(int|float|null $num = 0): string
     {
-        $num = (int) self::normalizeNumber($num);
+        $num = (int) static::normalizeNumber($num);
         $s   = $num % 60;
         $m   = floor($num / 60);
 
@@ -447,12 +451,12 @@ class Outfit extends Module
 
     public static function s2ms(int|float|null $num = 0): float
     {
-        return ceil(self::normalizeNumber($num) / 60);
+        return ceil(static::normalizeNumber($num) / 60);
     }
 
     public static function s2h(int|float|null $num = 0): string
     {
-        $num = (int) self::normalizeNumber($num);
+        $num = (int) static::normalizeNumber($num);
         $m   = ceil(($num % 3600) / 60);
         $h   = floor($num / 3600);
 
@@ -461,17 +465,17 @@ class Outfit extends Module
 
     public static function repathImg(string|null $str = ''): string
     {
-        return self::normalizeString($str); // str_replace('/upload/', f3()->get('picUri'), empty($str) ? '' : $str);
+        return static::normalizeString($str); // str_replace('/upload/', f3()->get('picUri'), empty($str) ? '' : $str);
     }
 
     public static function repathUri(string|null $str = ''): string
     {
-        return self::normalizeString($str);
+        return static::normalizeString($str);
     }
 
     public static function str2tbl(string|null $val = ''): string
     {
-        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], self::normalizeString($val));
+        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], static::normalizeString($val));
         $ary = explode(PHP_EOL, $val);
         $str = '';
         foreach ($ary as $row) {
@@ -484,7 +488,7 @@ class Outfit extends Module
 
     public static function str2li(string|null $val = ''): string
     {
-        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], self::normalizeString($val));
+        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], static::normalizeString($val));
         $ary = explode(PHP_EOL, $val);
         $str = '';
         foreach ($ary as $row) {
@@ -496,7 +500,7 @@ class Outfit extends Module
 
     public static function str2hashtag(string|null $val = ''): string
     {
-        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], self::normalizeString($val));
+        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], static::normalizeString($val));
         $ary = explode(PHP_EOL, $val);
         $str = '';
         foreach ($ary as $row) {
@@ -511,7 +515,7 @@ class Outfit extends Module
 
     public static function str2vtt(string|null $val = ''): string
     {
-        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], self::normalizeString($val));
+        $val = str_replace(['&#13;', '&#10;'], [PHP_EOL, ''], static::normalizeString($val));
         $ary = explode(PHP_EOL, $val);
         $str = '';
         foreach ($ary as $row) {
@@ -523,22 +527,22 @@ class Outfit extends Module
 
     public static function htmlDecode(string|null $val = ''): string
     {
-        return html_entity_decode(self::normalizeString($val), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
+        return html_entity_decode(static::normalizeString($val), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
     }
 
     public static function urlencode(string|null $val = ''): string
     {
-        return rawurlencode(self::normalizeString($val));
+        return rawurlencode(static::normalizeString($val));
     }
 
     public static function safeRaw(string|null $val = ''): string
     {
-        return str_replace(['<', '>', '@'], ['&lt;', '&gt;', '©'], self::htmlDecode($val));
+        return str_replace(['<', '>', '@'], ['&lt;', '&gt;', '©'], static::htmlDecode($val));
     }
 
     public static function crop(string|null $val = '', int|float|null $len = 0): string
     {
-        return mb_substr(self::normalizeString($val), 0, (int) self::normalizeNumber($len), 'utf-8');
+        return mb_substr(static::normalizeString($val), 0, (int) static::normalizeNumber($len), 'utf-8');
     }
 
     private static function normalizeString(string|null $val = ''): string
@@ -612,12 +616,12 @@ class Outfit extends Module
             f3()->set('act_link', '');
         }
 
-        $tp = self::_origin();
+        $tp = static::_origin();
 
         if (!$rtn) {
-            echo self::minify($tp->render($html));
+            echo static::minify($tp->render($html));
         } else {
-            return self::minify($tp->render($html));
+            return static::minify($tp->render($html));
         }
     }
 
@@ -665,7 +669,7 @@ class Outfit extends Module
 
         _dzv('page', f3()->get('page'));
 
-        _dzv('page.breadcrumb', self::breadcrumb(['title' => $title, 'slug' => $slug, 'sire' => f3()->get('breadcrumb_sire')]));
+        _dzv('page.breadcrumb', static::breadcrumb(['title' => $title, 'slug' => $slug, 'sire' => f3()->get('breadcrumb_sire')]));
 
         $setting = FSHelper::loadConfig('themeSetting.json');
         $opts    = fOption::load('', 'Preload');
@@ -696,10 +700,10 @@ class Outfit extends Module
         _dzv('year', date('Y'));
 
         if (!$rtn) {
-            echo self::_twig()->render($html, f3()->get('_dzv'));
-            self::_showVariables();
+            echo static::_twig()->render($html, f3()->get('_dzv'));
+            static::_showVariables();
         } else {
-            return self::_twig()->render($html, f3()->get('_dzv'));
+            return static::_twig()->render($html, f3()->get('_dzv'));
         }
     }
 
