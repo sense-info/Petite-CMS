@@ -30,9 +30,9 @@
   3. `document/guides/sd_conventions.md`
   4. `document/guides/query_and_performance.md`
   5. `document/guides/data_architecture_checklist.md`
-  6. `document/sql/init.sql`
-- Treat `document/sql/init.sql` as the structural baseline of current table patterns, not as the place to append daily delivery SQL.
-- Treat `document/sql/YYMMDD.sql` as the required landing zone for new DBA-executed schema change SQL.
+  6. `document/schema/init.sql`
+- Treat `document/schema/init.sql` as the structural baseline of current table patterns, not as the place to append daily delivery SQL.
+- Place shared DBA-executed schema changes in `document/schema/YYMMDD.sql` and tenant-specific changes in `www/_schema/`, identifying the tenant and execution scope.
 - Do not infer PostgreSQL-style capabilities such as `JSONB`, `GIN`, partial indexes, or ORM-managed migrations unless the repository explicitly reopens those assumptions.
 - When uncertain, prefer stable relational modeling and entity boundaries over convenience-oriented schema shortcuts.
 
@@ -43,7 +43,7 @@
 - [query_and_performance.md](query_and_performance.md)
 - [data_architecture_checklist.md](data_architecture_checklist.md)
 - [create_new_module.md](create_new_module.md)
-- [document/sql/init.sql](../sql/init.sql)
+- [document/schema/init.sql](../schema/init.sql)
 
 ## Core Thesis
 - In F3CMS, database design starts from the entity, not from the page, route, API payload, or transport format.
@@ -62,7 +62,7 @@ When acting as DBA, make decisions in this order:
 5. Verify naming and audit consistency.
 6. Verify Feed alignment and lifecycle impact.
 7. Verify query, filtering, join, and indexing implications.
-8. Produce delivery SQL in `document/sql/YYMMDD.sql`.
+8. Produce shared delivery SQL in `document/schema/YYMMDD.sql` or tenant-specific SQL in `www/_schema/`.
 
 Do not reverse this order. If entity identification is weak, all downstream schema decisions become unstable.
 
@@ -82,14 +82,14 @@ Do not reverse this order. If entity identification is weak, all downstream sche
 - Use [data_architecture_checklist.md](data_architecture_checklist.md) as the final design validation layer before treating a schema proposal as ready.
 
 ### 5. Existing Baseline Facts
-- Use [document/sql/init.sql](../sql/init.sql) to inspect current naming patterns, charset choices, audit field patterns, `_lang` / `_meta` decomposition, and relation table conventions already present in the system.
+- Use [document/schema/init.sql](../schema/init.sql) to inspect current naming patterns, charset choices, audit field patterns, `_lang` / `_meta` decomposition, and relation table conventions already present in the system.
 
 ## Database Environment Assumptions
 
 Unless explicitly reopened by the repository, the LLM DBA should assume:
 
 - Database family: MariaDB / MySQL-compatible
-- Existing baseline version evidence: MariaDB 10.4.6-compatible patterns are present in [document/sql/init.sql](../sql/init.sql#L1)
+- Existing baseline version evidence: MariaDB 10.4.6-compatible patterns are present in [document/schema/init.sql](../schema/init.sql#L1)
 - Typical storage engine: `InnoDB`
 - Typical charset target for content tables: `utf8mb4`
 - Baseline schema style: convention-driven relational decomposition with `_lang`, `_meta`, relation tables, and module-owned logs
@@ -363,8 +363,9 @@ Paginated lists usually require both result queries and count queries. Avoid sch
 
 When the DBA-oriented output requires executable SQL:
 
-- create or append to `document/sql/YYMMDD.sql`
-- do not append ad hoc change SQL to `document/sql/init.sql`
+- create or append shared SQL to `document/schema/YYMMDD.sql`
+- place tenant-specific SQL in `www/_schema/`, identify its target and arrange controlled delivery; the directory's contents are ignored by Git except `.gitkeep`
+- do not append ad hoc change SQL to `document/schema/init.sql`
 - keep `init.sql` as baseline bootstrap schema
 
 The DBA output should state:
@@ -411,7 +412,7 @@ Use this structure when answering as DBA:
    - Which fields likely need indexes or uniqueness constraints?
 
 5. Delivery
-   - Which file under `document/sql/` should receive the SQL?
+   - Is the SQL shared or tenant-specific, and which file under `document/schema/` or `www/_schema/` should receive it?
    - Is backfill, migration ordering, or rollback planning required?
 
 ## Anti-Patterns the LLM DBA Must Reject
@@ -437,6 +438,6 @@ If the LLM DBA has limited context, read in this order:
 3. [sd_conventions.md](sd_conventions.md)
 4. [query_and_performance.md](query_and_performance.md)
 5. [data_architecture_checklist.md](data_architecture_checklist.md)
-6. [document/sql/init.sql](../sql/init.sql)
+6. [document/schema/init.sql](../schema/init.sql)
 
 This document exists so that, in most cases, the LLM DBA can start here and then dive into the exact underlying guide only when a decision needs more detail.

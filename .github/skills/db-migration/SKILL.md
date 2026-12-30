@@ -10,8 +10,8 @@ argument-hint: "Provide the legacy dump, destination and requested migration sco
 
 ## 依據與邊界
 
-- 先讀使用者指定的舊 dump，再讀 [init.sql](../../../document/sql/init.sql)、[251208.sql](../../../document/sql/251208.sql)、[261016.sql](../../../document/sql/261016.sql)，核對實際部署版本及相關模組 Feed／查詢。新 schema 不一定等於單一檔案，不能只比欄位名稱。
-- 以 [LLM DBA Guide](../../../document/guides/llm_dba_guide.md)、[SD Conventions](../../../document/guides/sd_conventions.md) 決定實體歸屬及 SQL 交付位置。一般 DBA 執行 SQL 依規範放在 `document/sql/YYMMDD.sql`；若使用者要求獨立的站點升級檔，明確標示其目標與執行邊界，不將多個站點腳本串成一個可誤執行的檔案。
+- 先讀使用者指定的舊 dump，再讀 [init.sql](../../../document/schema/init.sql)、[251208.sql](../../../document/schema/251208.sql)、[261016.sql](../../../document/schema/261016.sql)，核對實際部署版本及相關模組 Feed／查詢。新 schema 不一定等於單一檔案，不能只比欄位名稱。
+- 以 [LLM DBA Guide](../../../document/guides/llm_dba_guide.md)、[SD Conventions](../../../document/guides/sd_conventions.md) 決定實體歸屬及 SQL 交付位置。共用 DBA 執行 SQL 放在 `document/schema/YYMMDD.sql`；租戶專屬升級 SQL 放在 `www/_schema/`，明確標示目標租戶及執行邊界，不將多個租戶的腳本串成一個可誤執行的檔案。租戶 SQL 預設不由 Git 追蹤，須另行安排受控保存與交付。
 - [合成範例](examples/)僅示範流程，所有表與資料均為虛構，不代表任何站點或 F3CMS 的實際 schema。舊資料是否清空、分類對應、預設資料、表是否為空、欄位改名與媒體語言均須逐站確認，不可直接套用範例。
 - 以舊資料為主並保留 ID、舊表、舊欄位、關聯及值；刪除、覆寫、改名或改值需明確授權並保留必要的原值／對照。保留舊欄位不代表新欄位可以缺少；記錄有意保留的 schema 差異。若目的地已有資料，先確認是原地升級副本或合併；ID 衝突時須設計完整映射，不可假設 ID 相同即實體相同。
 - 欄位／表語意、語言碼、ID 關聯、NULL 轉換、enum、預設分類、欄位長度、排程、登入或資料刪除有歧義時，先向使用者確認，不以預設值掩蓋未知。schema-only dump 無法證明表為空；任何此類前提必須在 SQL 前置檢查中驗證。
@@ -44,7 +44,7 @@ argument-hint: "Provide the legacy dump, destination and requested migration sco
 rg -n '^\s*(CREATE TABLE|CREATE DATABASE|ALTER TABLE|DROP TABLE|USE )' tmp/legacy.sql
 # 計數是 INSERT/REPLACE 語句行數，不是資料列數；0 不能排除其他載入格式。
 rg -c '^\s*(INSERT|REPLACE|LOAD DATA)\b' tmp/legacy.sql
-rg -n '^\s*(CREATE TABLE|ALTER TABLE|DROP TABLE)' document/sql/*.sql
+rg -n '^\s*(CREATE TABLE|ALTER TABLE|DROP TABLE)' document/schema/*.sql
 ```
 
 使用既有容器前，確認它指向允許唯讀盤點的資料庫；此命令不會建立隔離資料庫：

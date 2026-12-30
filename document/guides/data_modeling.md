@@ -28,7 +28,7 @@
 ## Inputs
 - [overall.md](overall.md)
 - [create_new_module.md](create_new_module.md)
-- [document/sql/init.sql](../sql/init.sql)
+- [document/schema/init.sql](../schema/init.sql)
 - [www/f3cms/libs/Feed.php](../../www/f3cms/libs/Feed.php)
 
 ## Key Concepts

@@ -24,7 +24,7 @@
 
 ## Inputs
 - [www/f3cms/libs/Feed.php](../../www/f3cms/libs/Feed.php)
-- [document/sql/init.sql](../sql/init.sql)
+- [document/schema/init.sql](../schema/init.sql)
 - [data_modeling.md](data_modeling.md)
 
 ## Core Thesis

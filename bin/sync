@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: bin/sync [--apply] [--exclude PATTERN] TARGET_REPO
+
+Preview by default. Use --apply to copy files.
+--exclude adds an rsync exclusion and may be specified more than once.
+Shared document/schema SQL is included; tenant www/_schema SQL is not copied.
+EOF
+}
+
+fail() {
+    echo "sync: $*" >&2
+    exit 1
+}
+
+apply=0
+target=
+options=(
+    -avcR --itemize-changes --no-owner --no-group --safe-links
+    --exclude='.*'
+    --exclude='[Cc][Oo][Nn][Ff][Ii][Gg]/'
+    --exclude='[Cc][Oo][Nn][Ff][Ii][Gg].*' --exclude='*.[Cc][Oo][Nn][Ff][Ii][Gg].*'
+    --exclude='[Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss].*' --exclude='*.[Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss].*'
+    --exclude='[Ss][Ee][Tt][Tt][Ii][Nn][Gg].[Pp][Hh][Pp]'
+    --exclude='*.[Ii][Nn][Ii]' --exclude='*.[Cc][Oo][Nn][Ff]' --exclude='*.[Jj][Ss][Oo][Nn]'
+    --exclude='*.[Yy][Aa][Mm][Ll]' --exclude='*.[Yy][Mm][Ll]' --exclude='*.[Tt][Oo][Mm][Ll]'
+    --exclude='*.[Xx][Mm][Ll]' --exclude='*.[Pp][Rr][Oo][Pp][Ee][Rr][Tt][Ii][Ee][Ss]'
+    --exclude='*.[Pp][Ee][Mm]' --exclude='*.[Kk][Ee][Yy]' --exclude='*.[Cc][Rr][Tt]'
+    --exclude='/bin/sample_env' --exclude='/bin/rsync-upload-sync.sh'
+)
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --apply)
+            apply=1
+            shift
+            ;;
+        --exclude)
+            [[ $# -ge 2 && -n "$2" && "$2" != '!' ]] || fail "--exclude requires a non-empty pattern other than !"
+            options+=("--exclude=$2")
+            shift 2
+            ;;
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --)
+            shift
+            [[ $# -eq 1 && -z "$target" ]] || fail "expected one target repository"
+            target=$1
+            shift
+            ;;
+        -*)
+            fail "unknown option: $1"
+            ;;
+        *)
+            [[ -z "$target" ]] || fail "expected one target repository"
+            target=$1
+            shift
+            ;;
+    esac
+done
+
+[[ -n "$target" ]] || { usage >&2; exit 1; }
+command -v rsync >/dev/null 2>&1 || fail "rsync is required"
+
+source_dir=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+[[ -d "$target" ]] || fail "target directory does not exist: $target"
+target_dir=$(cd -P -- "$target" && pwd -P)
+[[ -d "$target_dir/core" && -d "$target_dir/www" ]] || fail "target must contain core/ and www/"
+
+case "$target_dir/" in
+    "$source_dir/"*) fail "target must not be the source or inside it" ;;
+esac
+case "$source_dir/" in
+    "$target_dir/"*) fail "source must not be inside the target" ;;
+esac
+
+paths=(
+    core/bootstrap.php core/cli_bootstrap.php
+    core/libs core/modules core/theme core/tmpls
+    document README.md bin
+)
+[[ ! -L "$source_dir/core" ]] || fail "source core/ is a symlink"
+for path in "${paths[@]}"; do
+    [[ -e "$source_dir/$path" && ! -L "$source_dir/$path" ]] || fail "source path is missing or a symlink: $path"
+done
+
+[[ ! -L "$target_dir/core" ]] || fail "target core/ is a symlink"
+for path in "${paths[@]}"; do
+    [[ ! -L "$target_dir/$path" ]] || fail "target path is a symlink: $path"
+    if [[ -d "$target_dir/$path" ]]; then
+        link=$(find "$target_dir/$path" -type l -print -quit) || fail "cannot inspect target path: $path"
+        [[ -z "$link" ]] || fail "target contains a symlink in sync scope: $link"
+    fi
+done
+
+if [[ "$apply" -eq 0 ]]; then
+    options+=(--dry-run)
+    echo "Preview only; use --apply to copy files."
+fi
+
+echo "Source: $source_dir"
+echo "Target: $target_dir"
+cd "$source_dir"
+rsync "${options[@]}" -- "${paths[@]}" "$target_dir/"

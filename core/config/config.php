@@ -53,7 +53,7 @@ $f3->set('cache.adv', 1); // 0 : only use published static file
 $f3->set('db_host', 'mariadb');
 $f3->set('db_name', 'target_db');
 $f3->set('db_account', 'root');
-$f3->set('db_password', 'sPes4uBrEcHUq5qE');
+$f3->set('db_password', 'MYSQL_ROOT_PASSWORD');
 $f3->set('tpf', 'tbl_');
 $f3->set('db', 'mysql:host=' . $f3->get('db_host') . ';port=3306;dbname=' . $f3->get('db_name'));
 

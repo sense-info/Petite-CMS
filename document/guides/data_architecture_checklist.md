@@ -49,9 +49,10 @@ The expected behavior is simple:
 
 Use this before closing any schema change or DBA handoff.
 
-- [ ] If the change includes schema migration SQL or DBA-executed full-table SQL, has it been added to `document/sql/YYMMDD.sql` for today?
-- [ ] If today's SQL file did not already exist, was it created before delivery?
-- [ ] Is `document/sql/init.sql` left as baseline bootstrap rather than reused for today's ad hoc change script?
+- [ ] Is shared schema migration or DBA-executed full-table SQL in `document/schema/YYMMDD.sql` for today?
+- [ ] Is tenant-specific SQL under `www/_schema/`, with the intended tenant and execution scope identified and controlled delivery arranged?
+- [ ] If today's shared SQL file did not already exist, was it created before delivery?
+- [ ] Is `document/schema/init.sql` left as baseline bootstrap rather than reused for today's ad hoc change script?
 
 ## Review Flow
 

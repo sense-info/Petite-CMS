@@ -19,11 +19,12 @@ www/         # 站點層
   _infra/    # Nginx 站點設定（*.conf）
   _pma/      # phpMyAdmin 目錄
   _upload/   # 站點上傳共用根目錄
+  _schema/   # 租戶專屬資料庫異動 SQL（不得公開，預設不由 Git 追蹤）
   docu/      # Docsify 內容入口
 conf/        # Docker / Nginx / PHP / MySQL 設定
 database/    # MariaDB data
 log/         # 服務 log
-document/    # 說明文件
+document/    # 說明文件；schema/ 保存共用 schema 基準及異動 SQL
 ```
 
 ## 啟動前準備

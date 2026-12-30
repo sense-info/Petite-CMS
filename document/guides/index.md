@@ -238,7 +238,7 @@ This path is for requirement decomposition, scope control, and handoff quality.
 4. [sd_conventions.md](sd_conventions.md)
 5. [query_and_performance.md](query_and_performance.md)
 6. [data_architecture_checklist.md](data_architecture_checklist.md)
-7. [document/sql/init.sql](../sql/init.sql)
+7. [document/schema/init.sql](../schema/init.sql)
 
 This path is for schema arbitration, DDL preparation, migration review, and database-oriented design challenge.
 4. [data_modeling.md](data_modeling.md)

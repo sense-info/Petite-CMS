@@ -10,7 +10,7 @@
 # */10 * * * * /path-2-dir/bin/autoPull.sh >> /path-2-dir/log/autoPull.log
 # 
 
-export $(egrep -v '^#' $HOME/.env_clms | xargs);
+export $(egrep -v '^#' $HOME/.env | xargs);
 
 # Validate number of arguments
 if [[ $# -eq 0 ]]; then

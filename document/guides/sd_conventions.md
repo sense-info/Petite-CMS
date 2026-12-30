@@ -26,17 +26,17 @@
 - [data_modeling.md](data_modeling.md)
 - [module_design.md](module_design.md)
 - [create_new_module.md](create_new_module.md)
-- [document/sql/init.sql](../sql/init.sql)
+- [document/schema/init.sql](../schema/init.sql)
 
 ## SQL Delivery Convention
 
-When a change requires database schema updates or full-table SQL that must be executed by a DBA, the SQL must be recorded under `document/sql/` in the file for the current date.
+Record shared core schema updates or full-table SQL for DBA execution under `document/schema/` in the file for the current date. Place tenant-specific database change SQL under `www/_schema/`, with its tenant and execution scope clearly identified; do not combine different tenants' changes into one script.
 
 Rules:
-- use the filename format `YYMMDD.sql`, for example `260412.sql`
-- if the current date's SQL file does not exist yet, create it before adding the new SQL
-- append same-day schema and DBA-executed table-wide SQL to that day's file instead of scattering them across ad hoc files
-- keep `document/sql/init.sql` as environment baseline bootstrap, not as the place for ad hoc daily delivery SQL
+- for shared changes, use the filename format `YYMMDD.sql`, for example `260412.sql`
+- for shared changes, create the current date's SQL file if needed and append same-day schema and DBA-executed table-wide SQL there
+- keep `document/schema/init.sql` as environment baseline bootstrap, not as the place for ad hoc daily delivery SQL
+- `www/_schema/` contents are ignored by this repo and by `www/gitignore.sample`, except `.gitkeep`; arrange controlled storage and delivery for tenant SQL separately
 
 This convention exists so schema delivery and DBA handoff have a predictable daily audit trail.
 

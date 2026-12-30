@@ -40,18 +40,24 @@ www/tests/smoke/autoload/*
 !www/tests/smoke/outfit/
 www/tests/smoke/outfit/*
 !www/tests/smoke/outfit/thumbnail.php
+!www/tests/smoke/sync/
+www/tests/smoke/sync/*
+!www/tests/smoke/sync/repository.php
 
 # www/_
 !www/_infra/
 !www/_infra/*
 !www/_pma/
 www/_pma/**
-!www/_pma/config.sample.inc.php
+!www/_pma/config.inc.php
 !www/_upload/
 www/_upload/**
 !www/_upload/demo/
 www/_upload/demo/**
 !www/_upload/**/.gitkeep
+!www/_schema/
+www/_schema/**
+!www/_schema/.gitkeep
 
 # vendor
 core/vendor/*

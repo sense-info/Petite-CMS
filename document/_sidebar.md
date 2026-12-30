@@ -41,4 +41,4 @@
 - Payment
   - [Cube Payment Guide](payment/cube.md)
 - SQL
-  - [Initialization Script](sql/init.sql)
+  - [Initialization Script](schema/init.sql)

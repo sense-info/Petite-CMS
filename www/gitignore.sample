@@ -6,3 +6,5 @@
 /_pma/
 /_upload/**
 !/_upload/**/.gitkeep
+/_schema/**
+!/_schema/.gitkeep

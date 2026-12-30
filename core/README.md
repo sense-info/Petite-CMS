@@ -36,7 +36,7 @@ composer require bcosca/fatfree-core ikkez/f3-opauth phpoffice/phpspreadsheet te
 
 ### Installation
 
-At frist, you need to install this [SQL file](https://github.com/trevorpao/f3cms/blob/master/libs/sql/init.sql). 
+For a new environment, review the [schema baseline](../document/schema/init.sql) before use. It contains destructive statements and must not be run blindly on an existing database.
 
 Then execute following command
 
