@@ -6,7 +6,7 @@ $f3->set('theme', 'default');
 
 $f3->set('upload_dir', 'demo/');
 
-$f3->set('acceptLang', ['tw', 'en', 'ja', 'ko']);
+$f3->set('acceptLang', ['tw', 'en']);
 
 $f3->set('configpath', __DIR__);
 
